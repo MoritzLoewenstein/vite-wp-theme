@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v unzip >/dev/null; then
+  echo 'Installing unzip for the tests'
+  time sudo apt-get update
+  time sudo apt-get install -y unzip
+fi
+
+node_version=$(node -p 'require("./package.json").volta.node')
+echo "Installing dependencies with Node.js $node_version"
+if [[ $(node --version) == "v$node_version" ]]; then
+  time npm ci
+else
+  time npm exec --yes --package="node@$node_version" -- npm ci
+fi
